@@ -1,0 +1,1 @@
+﻿# Windows Algic IME Matrix
