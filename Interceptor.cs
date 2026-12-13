@@ -5,6 +5,9 @@ using System.Collections.Generic;
 using System.Windows.Input;
 using System.Windows.Controls;
 using YamlDotNet.Serialization;
+using System.Net.Http;
+using System.Threading.Tasks;
+
 
 namespace WindowsAlgicIme
 {
