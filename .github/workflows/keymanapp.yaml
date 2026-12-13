@@ -44,3 +44,20 @@ jobs:
         with:
           files: keyman_out/build/*.kmp
           generate_release_notes: true
+                - name: Package hotpatchable algic.yaml.zip
+        run: |
+          mkdir -p dist_yaml
+          cp algic.yaml dist_yaml/
+          pwsh -File klc/split-algic.ps1 -YamlPath algic.yaml -OutDir dist_yaml/subsets
+          zip -rj algic.yaml.zip dist_yaml/
+
+      - name: Attach .kmp and algic.yaml.zip to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            keyman_out/build/*.kmp
+            algic.yaml.zip
+            algic.yaml
+          generate_release_notes: true
+
