@@ -3,4 +3,21 @@
 # our Algic ime 
 #  skeleton Algic.yaml to algic_us.kps
 ###  algic_us.kmn
-@keymanapp/kmc
+@keymanapp/kmcname: Build Keyman Package
+on: [push, pull_request]
+jobs:
+  build-kmp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install -g @keymanapp/kmc
+      - run: pwsh -File klc/Convert-AlgicYamlToKeyman.ps1 -YamlPath algic.yaml -OutDir keyman_out
+      - run: kmc build keyman_out/algic_us.kpj
+      - uses: actions/upload-artifact@v4
+        with:
+          name: algic_us-keyman-package
+          path: keyman_out/build/*.kmp
+
