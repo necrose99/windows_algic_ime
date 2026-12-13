@@ -1,5 +1,9 @@
 ## yaml-to-kpj.ps1
 # Core mapping loop inside yaml-to-kpj.ps1
+param([string]$YamlPath = (Join-Path $PSScriptRoot "..\algic.yaml"), [string]$OutDir = ".\keyman_out")
+Import-Module powershell-yaml
+$doc = Get-Content -Raw $YamlPath -Encoding UTF8 | ConvertFrom-Yaml
+
 $vkMap = @{ "'" = "K_QUOTE"; "." = "K_PERIOD"; "8" = "K_8"; "`" = "K_BKQUOTE" }
 foreach ($pair in $mergedRules.GetEnumerator()) {
     $k = $pair.Key.Trim(); $v = $pair.Value.Trim()
@@ -13,4 +17,3 @@ foreach ($pair in $mergedRules.GetEnumerator()) {
         $kmnRules += "+ [RALT $($vkMap[$k])] > '$v'"
     }
 }
-
