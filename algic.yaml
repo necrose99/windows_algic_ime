@@ -64,15 +64,53 @@ ime_dialect_settings:
   # ----------------------------------------------------------------------------
   # Ritwan / Wiyot-Yurok Branches (Western Algic Cousins)
   # ----------------------------------------------------------------------------
+  ime_dialect_settings:
   western_algic:
     yur: "Yurok"
     wiy: "Wiyot"
 
+  proto_language:
+    "alg-x-proto": "Proto-Algonquian"
+
+key_mappings:
+  # Western Algic (California Isolates: Yurok & Wiyot)
+  yur:
+    inherits: us-intl
+    g: "ɣ"      # Voiced velar fricative (Latin gamma U+0263)
+    l: "ł"      # Voiceless lateral (barred L U+0142)
+    L: "Ł"
+    r: "ɹ"      # Yurok postalveolar/retroflex approximant (U+0279)
+    e: "ə"      # Schwa (U+0259)
+    "'": "ʔ"    # Glottal stop (U+0294)
+
+  wiy:
+    inherits: us-intl
+    g: "ɣ"
+    l: "ł"
+    L: "Ł"
+    s: "š"
+    S: "Š"
+    c: "č"
+    C: "Č"
+    e: "ə"
+    "'": "ʔ"
   # ----------------------------------------------------------------------------
   # Historical Proto-Language Reconstruction
   # ----------------------------------------------------------------------------
-  proto_language:
-    "alg-x-proto": "Proto-Algonquian"
+  "alg-x-proto":
+    inherits: us-intl
+    t: "θ"      # Greek theta (U+03B8) for *θ
+    T: "Θ"      # Greek capital Theta (U+0398)
+    l: "ɬ"      # Lateral fricative (U+026C) for *ɬ
+    L: "Ƚ"      # Capital barred L (U+023D)
+    s: "š"      # *š
+    S: "Š"
+    c: "č"      # *č
+    C: "Č"
+    g: "ɣ"      # Latin gamma (for comparative/Proto-Algic forms)
+    e: "ə"      # Schwa
+    ".": "·"    # Raised dot (U+00B7) for vowel length (*a·, *e·, *i·, *o·)
+    "'": "ʔ"    # Glottal stop (*ʔ)
 
   # ----------------------------------------------------------------------------
   # Lost, Unattested, or Fragmentary Algonquian Remnant Profiles
