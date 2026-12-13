@@ -1,23 +1,41 @@
-### keymanapp.yaml
-### PowerShell run on Yaml Transmogrify 
-# our Algic ime 
-#  skeleton Algic.yaml to algic_us.kps
-###  algic_us.kmn
-@keymanapp/kmcname: Build Keyman Package
-on: [push, pull_request]
+name: Build Keyman Package (.kmp)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
 jobs:
-  build-kmp:
+  build-keyman:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (for @keymanapp/kmc)
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: npm install -g @keymanapp/kmc
-      - run: pwsh -File klc/Convert-AlgicYamlToKeyman.ps1 -YamlPath algic.yaml -OutDir keyman_out
-      - run: kmc build keyman_out/algic_us.kpj
-      - uses: actions/upload-artifact@v4
-        with:
-          name: algic_us-keyman-package
-          path: keyman_out/build/*.kmp
 
+      - name: Install SIL Keyman CLI Compiler
+        run: npm install -g @keymanapp/kmc
+
+      - name: Transmogrify algic.yaml to Keyman project (.kpj)
+        run: |
+          if [ -f klc/yaml-to-kpj.ps1 ]; then
+            pwsh -File klc/yaml-to-kpj.ps1 -YamlPath algic.yaml -OutDir keyman_out
+          else
+            echo "klc/yaml-to-kpj.ps1 not found" && exit 1
+          fi
+
+      - name: Compile Keyman Package (.kmp)
+        run: kmc build keyman_out/algic_us.kpj
+
+      - name: Upload compiled Keyman package
+        uses: actions/upload-artifact@v4
+        with:
+          name: algic_us-keyman-kmp
+          path: keyman_out/build/*.kmp
