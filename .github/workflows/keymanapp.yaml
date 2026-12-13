@@ -1,0 +1,6 @@
+### keymanapp.yaml
+### PowerShell run on Yaml Transmogrify 
+# our Algic ime 
+#  skeleton Algic.yaml to algic_us.kps
+###  algic_us.kmn
+@keymanapp/kmc
