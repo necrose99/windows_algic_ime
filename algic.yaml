@@ -9,7 +9,7 @@ ime_dialect_settings:
   # Plains Algonquian Group
   # ----------------------------------------------------------------------------
   plains:
-    bft: "Blackfoot"
+    bla: "Blackfoot"
     arp: "Arapaho"
     ats: "Gros Ventre"
     chy: "Cheyenne"
@@ -39,7 +39,7 @@ ime_dialect_settings:
     mic: "Mi'kmaq"
     abe: "Western Abenaki"
     aaq: "Eastern Abnaki"
-    mal: "Maliseet-Passamaquoddy"
+    pqm: "Maliseet-Passamaquoddy"
     xpq: "Mohegan-Pequot"  # was 'moo' -- that code is an unrelated Nigerian language
     umu: "Munsee"  # was 'mua' -- that code is an unrelated language
     unm: "Unami"
