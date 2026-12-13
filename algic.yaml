@@ -49,7 +49,7 @@ ime_dialect_settings:
     kic: "Kickapoo"
     sjw: "Shawnee"  # was 'sha' -- that code is Shall-Zwall (Nigeria), not Shawnee
 
-  # ----------------------------------------------------------------------------
+    # ----------------------------------------------------------------------------
   # Eastern Algonquian Group
   # ----------------------------------------------------------------------------
   eastern:
@@ -64,13 +64,27 @@ ime_dialect_settings:
   # ----------------------------------------------------------------------------
   # Ritwan / Wiyot-Yurok Branches (Western Algic Cousins)
   # ----------------------------------------------------------------------------
-  ime_dialect_settings:
   western_algic:
     yur: "Yurok"
     wiy: "Wiyot"
 
+  # ----------------------------------------------------------------------------
+  # Historical Proto-Language Reconstruction Group
+  # ----------------------------------------------------------------------------
   proto_language:
     "alg-x-proto": "Proto-Algonquian"
+
+  # ----------------------------------------------------------------------------
+  # Lost, Unattested, or Fragmentary Algonquian Remnant Profiles
+  # ----------------------------------------------------------------------------
+  remnant_languages:
+    bue: "Beothuk"
+    etc: "Etchemin"
+    xlo: "Loup A (Mots loups)"
+    xlb: "Loup B"
+    crr: "Carolina Algonquian (Pamlico / Croatan / Roanoke)"
+    pim: "Powhatan (Virginia Algonquian)"
+    qyp: "Quiripi (Naugatuck / Unquachog)"
 
 key_mappings:
   # Western Algic (California Isolates: Yurok & Wiyot)
@@ -94,6 +108,7 @@ key_mappings:
     C: "Č"
     e: "ə"
     "'": "ʔ"
+
   # ----------------------------------------------------------------------------
   # Historical Proto-Language Reconstruction
   # ----------------------------------------------------------------------------
@@ -112,18 +127,6 @@ key_mappings:
     ".": "·"    # Raised dot (U+00B7) for vowel length (*a·, *e·, *i·, *o·)
     "'": "ʔ"    # Glottal stop (*ʔ)
 
-  # ----------------------------------------------------------------------------
-  # Lost, Unattested, or Fragmentary Algonquian Remnant Profiles
-  # ----------------------------------------------------------------------------
-  remnant_languages:
-    bue: "Beothuk"
-    etc: "Etchemin"
-    xlo: "Loup A (Mots loups)"
-    xlb: "Loup B"
-    crr: "Lumbee (Croatan / Pamlico)"  # UNVERIFIED: couldn't confirm this against SIL's registry, double check
-    pim: "Powhatan (Virginia Algonkian)"
-    qyp: "Naugatuck / Quiripi / Unquachog"  # UNVERIFIED: couldn't confirm this against SIL's registry, double check
-# Add this block onto the bottom of your existing algic.yaml file
   # Modern Myaamia (Myaamia Center / Miami Tribe of Oklahoma standard)
   mia:
     inherits: us-intl
