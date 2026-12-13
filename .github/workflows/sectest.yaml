@@ -1,2 +1,4 @@
 - name: SecurityCodeScan
   uses: security-code-scan/security-code-scan-results-action@v1.3
+- name: .NET Quality Enforcer
+  uses: KaramTNC/code-quality-enforcer@main-5ce2c8288e30d65d128a492b5b709df1986873f6
