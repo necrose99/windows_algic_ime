@@ -178,3 +178,33 @@ public string GetActiveTriggersSummary()
     }
     return string.Join("  ", pairs);
 }
+using System.Net.Http;
+
+public async Task<bool> HotpatchYamlAsync(
+    string url = "https://github.com")
+{
+    try
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("WindowsAlgicIme-Updater/1.0");
+
+        string downloadedYaml = await client.GetStringAsync(url);
+
+        // Validate YAML structure in memory before touching disk
+        var deserializer = new DeserializerBuilder().IgnoreUnmatchedProperties().Build();
+        var parsed = deserializer.Deserialize<AlgicConfig>(downloadedYaml);
+        if (parsed == null || parsed.KeyMappings.Count == 0) return false;
+
+        string localYamlPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "algic.yaml");
+        await File.WriteAllTextAsync(localYamlPath, downloadedYaml);
+
+        _config = parsed;
+        SetActiveProfile(_activeLanguageProfile);
+        return true;
+    }
+    catch (Exception ex)
+    {
+        System.Diagnostics.Debug.WriteLine($"[!] YAML hotpatch failed (keeping local copy): {ex.Message}");
+        return false;
+    }
+}
