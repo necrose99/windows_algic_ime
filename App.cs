@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using YamlDotNet.Serialization;
 
 namespace WindowsAlgicIme
 {
@@ -24,8 +23,8 @@ namespace WindowsAlgicIme
             Window mainWindow = new Window
             {
                 Title = "Algic IME Configuration Panel (necrose99)",
-                Width = 540,
-                Height = 360,
+                Width = 560,
+                Height = 410,
                 WindowStartupLocation = WindowStartupLocation.CenterScreen
             };
 
@@ -66,35 +65,73 @@ namespace WindowsAlgicIme
             };
             TextBox inputField = new TextBox
             {
-                Height = 60,
+                Height = 70,
                 FontSize = 18,
                 AcceptsReturn = true,
-                TextWrapping = TextWrapping.Wrap
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 12)
             };
             inputField.PreviewKeyDown += interceptor.AlgicDynamicKeyInterceptor;
 
-            // Populate dropdowns dynamically from loaded algic.yaml
-            var dialectTree = interceptor.GetDialectTree();
-            foreach (var branch in dialectTree.Keys)
+            // 5. Action Bar: Copy Text + Hotpatch YAML from GitHub Releases
+            StackPanel buttonRow = new StackPanel { Orientation = Orientation.Horizontal };
+            Button copyBtn = new Button
             {
-                branchBox.Items.Add(branch);
+                Content = "Copy Text",
+                Width = 110,
+                Height = 30,
+                Margin = new Thickness(0, 0, 10, 0)
+            };
+            Button updateYamlBtn = new Button
+            {
+                Content = "Update YAML (GitHub)",
+                Width = 160,
+                Height = 30,
+                Margin = new Thickness(0, 0, 10, 0)
+            };
+            TextBlock statusText = new TextBlock
+            {
+                VerticalAlignment = VerticalAlignment.Center,
+                FontStyle = FontStyles.Italic
+            };
+
+            buttonRow.Children.Add(copyBtn);
+            buttonRow.Children.Add(updateYamlBtn);
+            buttonRow.Children.Add(statusText);
+
+            var dialectTree = interceptor.GetDialectTree();
+
+            void PopulateBranches(string preferredBranch = "central")
+            {
+                string? currentBranch = branchBox.SelectedItem as string ?? preferredBranch;
+                branchBox.Items.Clear();
+                dialectTree = interceptor.GetDialectTree();
+
+                foreach (var branch in dialectTree.Keys)
+                    branchBox.Items.Add(branch);
+
+                if (branchBox.Items.Contains(currentBranch))
+                    branchBox.SelectedItem = currentBranch;
+                else if (branchBox.Items.Count > 0)
+                    branchBox.SelectedIndex = 0;
             }
 
             branchBox.SelectionChanged += (_, _) =>
             {
+                string? prevIso = (dialectBox.SelectedItem as DialectChoice)?.IsoCode;
                 dialectBox.Items.Clear();
+
                 if (branchBox.SelectedItem is string selectedBranch &&
                     dialectTree.TryGetValue(selectedBranch, out var nations))
                 {
                     foreach (var kv in nations)
-                    {
                         dialectBox.Items.Add(new DialectChoice(kv.Key.Trim(), kv.Value.Trim()));
-                    }
+
                     if (dialectBox.Items.Count > 0)
                     {
-                        // Default to 'mia' when opening Central Algonquian
-                        var miaItem = dialectBox.Items.OfType<DialectChoice>().FirstOrDefault(d => d.IsoCode == "mia");
-                        dialectBox.SelectedItem = miaItem ?? dialectBox.Items[0];
+                        var target = dialectBox.Items.OfType<DialectChoice>()
+                            .FirstOrDefault(d => d.IsoCode == (prevIso ?? "mia"));
+                        dialectBox.SelectedItem = target ?? dialectBox.Items[0];
                     }
                 }
             };
@@ -112,11 +149,33 @@ namespace WindowsAlgicIme
                 }
             };
 
-            // Select "central" (and "mia") automatically on startup
-            if (branchBox.Items.Contains("central"))
-                branchBox.SelectedItem = "central";
-            else if (branchBox.Items.Count > 0)
-                branchBox.SelectedIndex = 0;
+            copyBtn.Click += (_, _) =>
+            {
+                if (!string.IsNullOrEmpty(inputField.Text))
+                {
+                    Clipboard.SetText(inputField.Text);
+                    statusText.Text = "Copied to clipboard!";
+                }
+            };
+
+            updateYamlBtn.Click += async (_, _) =>
+            {
+                updateYamlBtn.IsEnabled = false;
+                statusText.Text = "Fetching latest algic.yaml...";
+                bool ok = await interceptor.HotpatchYamlAsync();
+                if (ok)
+                {
+                    PopulateBranches();
+                    statusText.Text = "Definitions hotpatched!";
+                }
+                else
+                {
+                    statusText.Text = "Update failed (kept local YAML).";
+                }
+                updateYamlBtn.IsEnabled = true;
+            };
+
+            PopulateBranches("central");
 
             panel.Children.Add(branchLabel);
             panel.Children.Add(branchBox);
@@ -125,6 +184,7 @@ namespace WindowsAlgicIme
             panel.Children.Add(activeMappingsHint);
             panel.Children.Add(inputLabel);
             panel.Children.Add(inputField);
+            panel.Children.Add(buttonRow);
 
             mainWindow.Content = panel;
             mainWindow.Show();
