@@ -7,60 +7,155 @@ using YamlDotNet.Serialization;
 
 namespace WindowsAlgicIme
 {
+    public class AlgicConfig
+    {
+        [YamlMember(Alias = "base_layouts")]
+        public Dictionary<string, Dictionary<string, string>> BaseLayouts { get; set; } = new();
+
+        [YamlMember(Alias = "key_mappings")]
+        public Dictionary<string, Dictionary<string, string>> KeyMappings { get; set; } = new();
+    }
+
     public class Interceptor
     {
-        private Dictionary<string, Dictionary<string, string>>? _loadedKeymaps;
+        private AlgicConfig? _config;
+        private Dictionary<string, string> _activeResolvedMap = new();
         private string _activeLanguageProfile = "mia";
+        private string _pendingDeadKey = string.Empty;
 
         public Interceptor()
         {
             LoadMappingsFromYaml();
+            SetActiveProfile(_activeLanguageProfile);
         }
 
         private void LoadMappingsFromYaml()
         {
             try
             {
-                // AppDomain routing isolates your layout text file side-by-side with your runtime execution block
                 string yamlPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "algic.yaml");
                 if (!File.Exists(yamlPath)) return;
 
                 string yamlContent = File.ReadAllText(yamlPath);
-                var deserializer = new DeserializerBuilder().Build();
-                var root = deserializer.Deserialize<Dictionary<string, object>>(yamlContent);
-                
-                if (root.ContainsKey("key_mappings"))
-                {
-                    _loadedKeymaps = deserializer.Deserialize<Dictionary<string, Dictionary<string, Dictionary<string, string>>>>(yamlContent)["key_mappings"];
-                }
+                var deserializer = new DeserializerBuilder()
+                    .IgnoreUnmatchedProperties()
+                    .Build();
+
+                _config = deserializer.Deserialize<AlgicConfig>(yamlContent);
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[!] Configuration file parsing lock failure: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"[!] Configuration file parsing failure: {ex.Message}");
             }
+        }
+
+        public void SetActiveProfile(string isoCode)
+        {
+            _activeLanguageProfile = isoCode;
+            _pendingDeadKey = string.Empty;
+            _activeResolvedMap = _config != null
+                ? ResolveDialectMap(_config, isoCode)
+                : new Dictionary<string, string>();
+        }
+
+        public Dictionary<string, string> ResolveDialectMap(AlgicConfig config, string isoCode)
+        {
+            var resolved = new Dictionary<string, string>();
+
+            if (config.KeyMappings.TryGetValue(isoCode, out var dialectMap))
+            {
+                // 1. Load inherited US-International base rules if specified
+                if (dialectMap.TryGetValue("inherits", out var baseName) &&
+                    config.BaseLayouts.TryGetValue(baseName, out var baseRules))
+                {
+                    foreach (var kv in baseRules)
+                        resolved[kv.Key] = kv.Value;
+                }
+
+                // 2. Apply dialect-specific overrides (e.g., s -> š, ' -> ’)
+                foreach (var kv in dialectMap)
+                {
+                    if (kv.Key != "inherits")
+                        resolved[kv.Key] = kv.Value;
+                }
+            }
+
+            return resolved;
         }
 
         public void AlgicDynamicKeyInterceptor(object sender, KeyEventArgs e)
         {
-            if (sender is TextBox textBox && _loadedKeymaps != null)
-            {
-                bool isAltPressed = Keyboard.IsKeyDown(Key.LeftAlt) || Keyboard.IsKeyDown(Key.RightAlt);
-                if (isAltPressed && _loadedKeymaps.ContainsKey(_activeLanguageProfile))
-                {
-                    string physicalKey = e.Key.ToString().ToLower();
-                    if (physicalKey == "oemquotes") physicalKey = "'";
+            if (sender is not TextBox textBox || _activeResolvedMap.Count == 0) return;
 
-                    var currentLanguageMap = _loadedKeymaps[_activeLanguageProfile];
-                    if (currentLanguageMap.ContainsKey(physicalKey))
+            // In WPF, Alt+Key reports Key.System with the actual key in e.SystemKey
+            Key actualKey = (e.Key == Key.System) ? e.SystemKey : e.Key;
+            bool isShift = Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift);
+            bool isAlt = Keyboard.IsKeyDown(Key.LeftAlt) || Keyboard.IsKeyDown(Key.RightAlt);
+
+            string token = NormalizeKeyToken(actualKey, isShift);
+            if (string.IsNullOrEmpty(token)) return;
+
+            // Handle 2-step dead-key sequences inherited from us-intl (e.g., ' then e -> é)
+            if (!string.IsNullOrEmpty(_pendingDeadKey))
+            {
+                string combo = _pendingDeadKey + token;
+                _pendingDeadKey = string.Empty;
+
+                if (_activeResolvedMap.TryGetValue(combo, out var composedGlyph))
+                {
+                    InsertGlyph(textBox, composedGlyph);
+                    e.Handled = true;
+                    return;
+                }
+            }
+
+            // Single-key Alt / AltGr trigger (e.g., Alt+s -> š, Alt+Shift+S -> Š)
+            if (isAlt && _activeResolvedMap.TryGetValue(token, out var targetGlyph))
+            {
+                InsertGlyph(textBox, targetGlyph);
+                e.Handled = true;
+                return;
+            }
+
+            // Check if this key starts a dead-key sequence (e.g., ' or ` or ^)
+            if (!isAlt && (token == "'" || token == "`" || token == "^" || token == "\""))
+            {
+                foreach (var k in _activeResolvedMap.Keys)
+                {
+                    if (k.Length == 2 && k.StartsWith(token, StringComparison.Ordinal))
                     {
-                        string targetUnicodeGlyph = currentLanguageMap[physicalKey];
-                        int caretIndex = textBox.CaretIndex;
-                        textBox.Text = textBox.Text.Insert(caretIndex, targetUnicodeGlyph);
-                        textBox.CaretIndex = caretIndex + 1;
+                        _pendingDeadKey = token;
                         e.Handled = true;
+                        return;
                     }
                 }
             }
+        }
+
+        private static void InsertGlyph(TextBox textBox, string glyph)
+        {
+            int caretIndex = textBox.CaretIndex;
+            textBox.Text = textBox.Text.Insert(caretIndex, glyph);
+            textBox.CaretIndex = caretIndex + glyph.Length;
+        }
+
+        private static string NormalizeKeyToken(Key key, bool isShift)
+        {
+            if (key >= Key.A && key <= Key.Z)
+            {
+                string letter = key.ToString().ToLowerInvariant();
+                return isShift ? letter.ToUpperInvariant() : letter;
+            }
+
+            return key switch
+            {
+                Key.OemQuotes => isShift ? "\"" : "'",
+                Key.Oem3      => isShift ? "~" : "`",
+                Key.D6        => isShift ? "^" : "6",
+                Key.OemPeriod => isShift ? ">" : ".",
+                Key.D8        => isShift ? "*" : "8",
+                _             => string.Empty
+            };
         }
     }
 }
