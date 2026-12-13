@@ -3,6 +3,23 @@
 # Schema-Valid Dialect Profile Matrix for Translation Pipeline Scopes
 # Maintainer: necrose99
 # ==============================================================================
+base_layouts:
+  us-intl:
+    # Standard dead-key / AltGr accents shared across Algonquian orthographies
+    "'a": "á"
+    "'e": "é"
+    "'i": "í"
+    "'o": "ó"
+    "'u": "ú"
+    "`a": "à"
+    "`e": "è"
+    "`i": "ì"
+    "`o": "ò"
+    "`u": "ù"
+    "\"e": "ë"
+    "^u": "û"
+
+
 
 ime_dialect_settings:
   # ----------------------------------------------------------------------------
@@ -70,11 +87,11 @@ ime_dialect_settings:
     qyp: "Naugatuck / Quiripi / Unquachog"  # UNVERIFIED: couldn't confirm this against SIL's registry, double check
 # Add this block onto the bottom of your existing algic.yaml file
 key_mappings:
-  # Modern Myaamia (Myaamia Center / Miami Tribe of Oklahoma standard)
   mia:
+    inherits: us-intl
     s: "š"
     S: "Š"
-
+  # Modern Myaamia (Myaamia Center / Miami Tribe of Oklahoma standard)
   # Historical / Archival Myaamia (Voegelin, Dunn, & French Jesuit manuscripts)
   mia-archival:
     s: "š"
@@ -86,26 +103,18 @@ key_mappings:
     e: "ə"     # Phonetic schwa
     "'": "ʔ"   # Glottal stop
   pot:
-    # Lowercase forms
+    inherits: us-intl
+    # Practical + Northern/Linguistic Potawatomi extras
+    e: "é"
+    E: "É"
+    w: "è"     # Or map via `e dead key from us-intl
     s: "š"
-    z: "ž"
-    c: "č"
-    a: "ā"
-    e: "ē"
-    i: "ī"
-    o: "ō"
-    u: "û"
-    "'": "’" # Glottal stop catcher
-    # Capital letter forms
     S: "Š"
+    z: "ž"
     Z: "Ž"
+    c: "č"
     C: "Č"
-    A: "Ā"
-    E: "Ē"
-    I: "Ī"
-    O: "Ō"
-    U: "Û"
-
+    "'": "’"
   sac:
     # Lowercase forms
     s: "š"
