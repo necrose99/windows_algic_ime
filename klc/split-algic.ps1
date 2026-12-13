@@ -103,3 +103,10 @@ if ($EmitKlc -and $Iso -and $data.key_mappings.ContainsKey($Iso)) {
     $klcLines -join "`r`n" | Set-Content -Path $klcPath -Encoding Unicode
     Write-Host "[+] Wrote Windows .klc definition: $klcPath"
 }
+
+#### fix me patch... 
+[string]$YamlPath = (Join-Path $PSScriptRoot "..\algic.yaml")
+# Inside the -EmitKlc block, iterate over ($targetIsos | Select-Object -Unique):
+foreach ($code in ($targetIsos | Select-Object -Unique)) {
+    if ($EmitKlc -and $data.key_mappings.ContainsKey($code)) { ... }
+}
