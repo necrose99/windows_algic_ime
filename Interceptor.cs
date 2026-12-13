@@ -159,3 +159,21 @@ namespace WindowsAlgicIme
         }
     }
 }
+// Inside AlgicConfig:
+[YamlMember(Alias = "ime_dialect_settings")]
+public Dictionary<string, Dictionary<string, string>> ImeDialectSettings { get; set; } = new();
+
+// Inside Interceptor:
+public Dictionary<string, Dictionary<string, string>> GetDialectTree()
+    => _config?.ImeDialectSettings ?? new Dictionary<string, Dictionary<string, string>>();
+
+public string GetActiveTriggersSummary()
+{
+    var pairs = new List<string>();
+    foreach (var kv in _activeResolvedMap)
+    {
+        if (kv.Key.Length == 1) // Show single-key Alt triggers (e.g. s→š, S→Š)
+            pairs.Add($"{kv.Key}→{kv.Value}");
+    }
+    return string.Join("  ", pairs);
+}
